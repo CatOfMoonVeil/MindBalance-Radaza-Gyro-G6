@@ -2,6 +2,7 @@ import json
 from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Avg, Count
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -11,7 +12,12 @@ from .models import WellnessLog
 
 
 def is_admin_user(user):
-    return user.is_superuser or user.is_staff or getattr(user, 'role', '').lower() == 'admin'
+    return (
+        user.is_superuser
+        or user.is_staff
+        or getattr(user, 'is_administrator', False)
+        or getattr(user, 'role', '').lower() == 'admin'
+    )
 
 
 @login_required
@@ -30,13 +36,18 @@ def log_create(request):
     if request.method == 'POST':
         form = WellnessLogForm(request.POST, user=request.user)
         if form.is_valid():
-            log = form.save(commit=False)
-            log.user = request.user
-            log.save()
-            form.save_m2m()
-            messages.success(request, f"Wellness log for {log.log_date} saved.")
-            return redirect('wellness:log_list')
-        messages.error(request, "Please correct the errors below.")
+            try:
+                with transaction.atomic():
+                    log = form.save(commit=False)
+                    log.user = request.user
+                    log.save()
+                    form.save_m2m()
+                messages.success(request, f"Wellness log for {log.log_date} saved.")
+                return redirect('wellness:log_list')
+            except IntegrityError:
+                messages.error(request, "You already have a wellness log for this date.")
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = WellnessLogForm(user=request.user)
     return render(request, 'wellness/log_form.html', {'form': form, 'action': 'New'})
@@ -48,10 +59,15 @@ def log_update(request, pk):
     if request.method == 'POST':
         form = WellnessLogForm(request.POST, instance=log, user=request.user)
         if form.is_valid():
-            form.save()
-            messages.success(request, f"Wellness log for {log.log_date} updated.")
-            return redirect('wellness:log_list')
-        messages.error(request, "Please correct the errors below.")
+            try:
+                with transaction.atomic():
+                    form.save()
+                messages.success(request, f"Wellness log for {log.log_date} updated.")
+                return redirect('wellness:log_list')
+            except IntegrityError:
+                messages.error(request, "A wellness log for that date already exists.")
+        else:
+            messages.error(request, "Please correct the errors below.")
     else:
         form = WellnessLogForm(instance=log, user=request.user)
     return render(request, 'wellness/log_form.html', {'form': form, 'action': 'Edit'})
@@ -71,22 +87,21 @@ def log_delete(request, pk):
 @login_required
 def weekly_trends(request):
     seven_days_ago = timezone.localdate() - timedelta(days=6)
-    logs = WellnessLog.objects.filter(
-        user=request.user,
-        log_date__gte=seven_days_ago,
-    ).order_by('log_date')
-
-    labels = [str(log.log_date) for log in logs]
-    stress_data = [log.stress_level for log in logs]
-    sleep_data = [float(log.sleep_hours) for log in logs]
-    workload_data = [log.academic_workload for log in logs]
+    logs = list(
+        WellnessLog.objects.filter(
+            user=request.user,
+            log_date__gte=seven_days_ago,
+        ).order_by('log_date')
+    )
 
     context = {
         'logs': logs,
-        'labels_json': json.dumps(labels),
-        'stress_json': json.dumps(stress_data),
-        'sleep_json': json.dumps(sleep_data),
-        'workload_json': json.dumps(workload_data),
+        'log_count': len(logs),
+        'needs_more_data': len(logs) < 2,
+        'labels_json': json.dumps([str(log.log_date) for log in logs]),
+        'stress_json': json.dumps([log.stress_level for log in logs]),
+        'sleep_json': json.dumps([float(log.sleep_hours) for log in logs]),
+        'workload_json': json.dumps([log.academic_workload for log in logs]),
     }
     return render(request, 'wellness/weekly_trends.html', context)
 

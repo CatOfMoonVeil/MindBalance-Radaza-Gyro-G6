@@ -34,7 +34,9 @@ class WellnessLogForm(forms.ModelForm):
         self.user = user
 
     def clean_log_date(self):
-        log_date = self.cleaned_data['log_date']
+        log_date = self.cleaned_data.get('log_date')
+        if not log_date:
+            raise forms.ValidationError("Log date is required.")
         if log_date > timezone.localdate():
             raise forms.ValidationError("You cannot log a future date.")
         if self.user:
@@ -44,3 +46,25 @@ class WellnessLogForm(forms.ModelForm):
             if qs.exists():
                 raise forms.ValidationError("You already have a wellness log for this date.")
         return log_date
+
+    def clean_sleep_hours(self):
+        hours = self.cleaned_data.get('sleep_hours')
+        if hours is None or hours < 0 or hours > 24:
+            raise forms.ValidationError("Sleep hours must be between 0 and 24.")
+        return hours
+
+    def clean_stress_level(self):
+        stress = self.cleaned_data.get('stress_level')
+        if stress is None or stress < 1 or stress > 10:
+            raise forms.ValidationError("Stress level must be between 1 and 10.")
+        return stress
+
+    def clean_academic_workload(self):
+        workload = self.cleaned_data.get('academic_workload')
+        if workload is None or workload < 1 or workload > 10:
+            raise forms.ValidationError("Academic workload must be between 1 and 10.")
+        return workload
+
+    def clean_notes(self):
+        notes = self.cleaned_data.get('notes', '')
+        return notes.strip()
