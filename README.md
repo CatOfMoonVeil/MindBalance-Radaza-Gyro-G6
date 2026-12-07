@@ -13,8 +13,14 @@ A Full Stack Django + PostgreSQL (Supabase) web application that helps universit
 - **Relational Data & Validation:** Uses `ForeignKey` to `User` and `ManyToManyField` to `StressTrigger`. Enforces one log per student per day, blocks future dates, validates numeric ranges, and restricts viewing/editing/deleting strictly to the record owner.
 - **Weekly Trends & Role-Based Analytics:** Students view summary metrics and a 7-day interactive Chart.js trend graph; Administrators access anonymized, system-wide wellness statistics.
 
+### Hardening & Reliability (Project Development 3)
+- Server-side form validation, `transaction.atomic()` multi-step saves, and `IntegrityError` handling.
+- Environment-controlled `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS` via `.env`.
+- Custom `404.html` and `500.html` error pages and `get_object_or_404` owner-scoped lookups.
+- Automated Django test suite covering validation, authentication, role-based access, and IDOR protection.
+
 ## Setup Steps
 1. Clone the repository and navigate into the project folder:
    ```powershell
-   git clone [https://github.com/CatOfMoonVeil/MindBalance-Radaza-Gyro-G06.git](https://github.com/CatOfMoonVeil/MindBalance-Radaza-Gyro-G06.git)
-   cd MindBalance-Radaza-Gyro-G06
+   git clone [https://github.com/CatOfMoonVeil/MindBalance-Radaza-Gyro-G6.git](https://github.com/CatOfMoonVeil/MindBalance-Radaza-Gyro-G6.git)
+   cd MindBalance-Radaza-Gyro-G6
