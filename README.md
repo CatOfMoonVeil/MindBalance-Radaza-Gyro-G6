@@ -4,7 +4,7 @@ A Full Stack Django + PostgreSQL (Supabase) web application that helps universit
 
 ## Live Deployment
 
-- **Deployment Link:** `https://[your-app-name].onrender.com`
+- **Deployment Link:** `https://MindBalance.onrender.com`
 - **GitHub Repository:** `https://github.com/CatOfMoonVeil/MindBalance-Radaza-Gyro-G6`
 
 > **Note:** Hosted on Render's free tier. If the app has been idle, the first page load may take 30–60 seconds to wake up.
@@ -13,8 +13,8 @@ A Full Stack Django + PostgreSQL (Supabase) web application that helps universit
 
 | Role | Username / Email | Password |
 | :--- | :--- | :--- |
-| **Student** | `[student-test-username]` | `[student-test-password]` |
-| **Administrator** | `[admin-test-username]` | `[admin-test-password]` |
+| **Student** | `student-test-username` | `TestPass12` |
+| **Administrator** | `admin_test` | `TestPass12` |
 
 *(Test credentials only — created specifically for evaluation and demo purposes.)*
 
